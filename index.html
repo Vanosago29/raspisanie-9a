@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Расписание 9А — МБОУ «Лицей №1» п. Тюльган</title>
+<meta name="theme-color" content="#4f46e5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Расписание 9А">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --bg1:#eef2ff; --bg2:#f8fafc;
+    --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --accent:#4f46e5; --accent2:#7c3aed;
+    --amber:#b45309; --amber-bg:#fff7e6; --amber-line:#fcd34d;
+    --green:#047857; --green-bg:#ecfdf5;
+    --radius:26px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh; padding:24px 12px;
+    background:radial-gradient(1200px 600px at 10% -10%, #e0e7ff 0%, transparent 60%),
+               radial-gradient(900px 500px at 110% 10%, #ede9fe 0%, transparent 55%),
+               linear-gradient(180deg, var(--bg1), var(--bg2));
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color:var(--ink);
+    display:flex; justify-content:center; align-items:flex-start;
+  }
+  .widget{
+    width:100%; max-width:460px; background:var(--card);
+    border-radius:var(--radius); overflow:hidden;
+    box-shadow:0 24px 60px -20px rgba(30,27,75,.35), 0 2px 0 rgba(255,255,255,.6) inset;
+    border:1px solid rgba(226,232,240,.9);
+  }
+  header{
+    background:linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    color:#fff; padding:20px 20px 18px;
+    display:flex; gap:14px; align-items:center;
+  }
+  .class-badge{
+    width:58px; height:58px; flex:0 0 58px; border-radius:18px;
+    background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:22px; letter-spacing:.5px;
+    backdrop-filter: blur(4px);
+  }
+  header h1{margin:0; font-size:19px; line-height:1.2; font-weight:700}
+  header p{margin:4px 0 0; font-size:12.5px; opacity:.88; line-height:1.35}
+  .toolbar{
+    display:flex; align-items:center; gap:8px; padding:14px 16px 10px;
+  }
+  .icon-btn{
+    width:36px; height:36px; border-radius:12px; border:1px solid var(--line);
+    background:#fff; color:var(--ink); font-size:20px; line-height:1; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center;
+    transition:.15s;
+  }
+  .icon-btn:hover{background:#f1f5f9}
+  .week-label{flex:1; font-weight:700; font-size:15px; text-align:center}
+  .week-label small{display:block; font-weight:500; font-size:11.5px; color:var(--muted); margin-top:2px}
+  .today-btn{
+    border:1px solid var(--line); background:#fff; color:var(--accent);
+    font:inherit; font-size:12.5px; font-weight:600; padding:8px 11px; border-radius:12px; cursor:pointer;
+  }
+  .today-btn:hover{background:#eef2ff}
+  .days{
+    display:grid; grid-template-columns:repeat(5,1fr); gap:6px; padding:4px 16px 12px;
+  }
+  .day-tab{
+    border:1px solid var(--line); background:#fff; border-radius:14px;
+    padding:8px 0 7px; cursor:pointer; font:inherit; color:var(--ink);
+    display:flex; flex-direction:column; align-items:center; gap:1px; transition:.15s;
+  }
+  .day-tab .dow{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px}
+  .day-tab .num{font-size:16px; font-weight:700}
+  .day-tab .dot{width:5px; height:5px; border-radius:50%; background:transparent; margin-top:2px}
+  .day-tab:hover{border-color:#c7d2fe}
+  .day-tab.active{
+    background:linear-gradient(135deg, var(--accent), var(--accent2));
+    border-color:transparent; color:#fff; box-shadow:0 8px 18px -8px rgba(79,70,229,.7);
+  }
+  .day-tab.active .dow{color:rgba(255,255,255,.85)}
+  .day-tab.today .dot{background:var(--accent)}
+  .day-tab.active.today .dot{background:#fff}
+  .day-tab.changed .num::after{content:" •"; color:var(--amber)}
+  .day-tab.active.changed .num::after{color:#fde68a}
+
+  .banner{
+    margin:0 16px 12px; padding:11px 13px; border-radius:15px;
+    background:var(--amber-bg); border:1px solid var(--amber-line);
+    color:var(--amber); font-size:13px; line-height:1.4;
+    display:flex; gap:9px; align-items:flex-start;
+  }
+  .banner b{font-weight:700}
+  .banner .ic{font-size:15px; line-height:1.25}
+  .banner.live{background:var(--green-bg); border-color:#a7f3d0; color:var(--green)}
+  .banner.info{background:#eef2ff; border-color:#c7d2fe; color:#3730a3}
+
+  main{padding:0 16px 8px}
+  .lesson{
+    display:grid; grid-template-columns:34px 78px 1fr auto; gap:10px; align-items:center;
+    padding:10px 10px; border-radius:16px; border:1px solid transparent;
+    position:relative;
+  }
+  .lesson + .lesson{margin-top:4px}
+  .lesson:nth-child(odd){background:#f8fafc}
+  .lesson .n{
+    width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:13.5px; background:#eef2ff; color:var(--accent);
+  }
+  .lesson .time{font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .lesson .subj{font-size:14.5px; font-weight:600; line-height:1.25}
+  .lesson .note{display:block; font-size:11.5px; font-weight:400; color:var(--muted); margin-top:2px}
+  .lesson .room{
+    font-size:12px; font-weight:700; white-space:nowrap;
+    background:#fff; border:1px solid var(--line); color:#334155;
+    padding:4px 8px; border-radius:9px;
+  }
+  .lesson .room.none{background:transparent; border-color:transparent; color:#94a3b8; font-weight:500}
+  .lesson.now{
+    background:linear-gradient(135deg, #eef2ff, #f5f3ff); border-color:#a5b4fc;
+    box-shadow:0 8px 20px -14px rgba(79,70,229,.8);
+  }
+  .lesson.now .n{background:var(--accent); color:#fff}
+  .lesson.now .room{border-color:#c7d2fe}
+  .lesson.done{opacity:.55}
+  .progress{
+    grid-column:1 / -1; height:5px; border-radius:99px; background:#e0e7ff; overflow:hidden; margin-top:2px;
+  }
+  .progress i{display:block; height:100%; width:0; background:linear-gradient(90deg, var(--accent), var(--accent2)); border-radius:99px}
+  .lesson.changed{background:var(--amber-bg); border-color:var(--amber-line)}
+  .lesson.changed .n{background:#fde68a; color:var(--amber)}
+  .lesson.changed.now{background:linear-gradient(135deg,#fff7e6,#fef3c7); border-color:#f59e0b}
+  .tag{
+    display:inline-block; margin-left:6px; vertical-align:1px;
+    font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.4px;
+    background:#f59e0b; color:#fff; padding:2px 6px; border-radius:6px;
+  }
+  .was{display:block; font-size:11.5px; color:var(--amber); margin-top:2px; font-weight:500}
+  .was s{opacity:.8}
+  .lesson.cancelled{
+    background:repeating-linear-gradient(135deg,#fafafa,#fafafa 8px,#f1f5f9 8px,#f1f5f9 16px);
+    border:1px dashed #cbd5e1; color:var(--muted);
+  }
+  .lesson.cancelled .n{background:#e2e8f0; color:#64748b}
+  .lesson.cancelled .subj{font-weight:600; color:#64748b}
+  .empty{
+    text-align:center; padding:34px 16px; color:var(--muted); font-size:14px; line-height:1.5;
+  }
+  .empty .big{font-size:34px; margin-bottom:8px}
+  footer{
+    margin-top:8px; padding:12px 18px 16px; border-top:1px solid var(--line);
+    font-size:11.5px; color:var(--muted); line-height:1.55;
+  }
+  footer a{color:var(--accent); text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  footer .row{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  .install-btn{
+    display:none; margin-top:10px; width:100%;
+    border:1px solid #c7d2fe; background:#eef2ff; color:var(--accent);
+    font:inherit; font-size:13px; font-weight:700; padding:10px 12px; border-radius:14px; cursor:pointer;
+  }
+  .install-btn.show{display:block}
+  .install-btn:hover{background:#e0e7ff}
+  .ios-hint{
+    display:none; margin-top:10px; padding:10px 12px; border-radius:14px;
+    background:#eef2ff; border:1px solid #c7d2fe; color:#3730a3; font-size:12px; line-height:1.45;
+  }
+  .ios-hint.show{display:block}
+  .toast{
+    position:fixed; left:50%; bottom:22px; transform:translate(-50%, 20px);
+    background:#0f172a; color:#fff; font-size:13px; font-weight:600;
+    padding:10px 16px; border-radius:14px; box-shadow:0 12px 30px -10px rgba(15,23,42,.6);
+    opacity:0; pointer-events:none; transition:.25s; z-index:50;
+  }
+  .toast.show{opacity:1; transform:translate(-50%, 0)}
+  @media (max-width:380px){
+    .lesson{grid-template-columns:30px 70px 1fr auto; gap:7px; padding:9px 6px}
+    .lesson .subj{font-size:13.5px}
+  }
+</style>
+</head>
+<body>
+<div class="widget" role="region" aria-label="Расписание уроков 9А">
+  <header>
+    <div class="class-badge">9А</div>
+    <div>
+      <h1>Расписание уроков</h1>
+      <p>МБОУ «Лицей №1» п. Тюльган · I смена<br>Уроки 45 минут · звонок в 08:30</p>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button class="icon-btn" id="prevWeek" aria-label="Предыдущая неделя">‹</button>
+    <div class="week-label"><span id="weekTitle"></span><small id="weekSub"></small></div>
+    <button class="icon-btn" id="nextWeek" aria-label="Следующая неделя">›</button>
+    <button class="today-btn" id="todayBtn">Сегодня</button>
+  </div>
+
+  <nav class="days" id="days" aria-label="Дни недели"></nav>
+
+  <div id="banner"></div>
+
+  <main id="schedule" aria-live="polite"></main>
+
+  <footer>
+    <div class="row">
+      <span>Источник: <a href="https://lic1-tyulgan-r56.gosweb.gosuslugi.ru/glavnoe/raspisanie/" target="_blank" rel="noopener">сайт лицея, раздел «Расписание»</a></span>
+      <span id="updatedAt">Обновлено: —</span>
+    </div>
+    <div style="margin-top:6px" id="footerNote">Основное расписание — с 07.12.2026.</div>
+    <button class="install-btn" id="installBtn" type="button">📲 Установить на телефон</button>
+    <div class="ios-hint" id="iosHint">Чтобы установить: нажмите <b>«Поделиться»</b> <span aria-hidden="true">⬆️</span> внизу экрана → <b>«На экран „Домой“»</b> → «Добавить».</div>
+  </footer>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="changes.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Звонки (из «Режима работы школы» на 2026–2027 уч. год) ----------
+  const BELLS = [
+    ["08:30","09:15"], ["09:30","10:15"], ["10:30","11:15"], ["11:30","12:15"],
+    ["12:30","13:15"], ["13:30","14:15"], ["14:20","15:05"], ["15:10","15:55"]
+  ];
+  const toMin = t => { const p = t.split(":"); return (+p[0])*60 + (+p[1]); };
+  const pad = n => String(n).padStart(2,"0");
+  const iso = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+
+  // ---------- Основное расписание 9А (с 07.12.2026) ----------
+  // s — предмет, r — кабинет, note — уточнение, k — ключ для сравнения
+  const BASE = {
+    0: [ // понедельник
+      {k:"razg",  s:"Разговоры о важном",  r:"25"},
+      {k:"ino",   s:"Иностранный язык",    r:"23", note:"языковой кабинет 14"},
+      {k:"alg",   s:"Алгебра",              r:"29"},
+      {k:"obzr",  s:"ОБЗР",                 r:"33"},
+      {k:"ist",   s:"История",              r:"30"},
+      {k:"geom",  s:"Геометрия",            r:"29"},
+      {k:"lit",   s:"Литература",           r:"10"}
+    ],
+    1: [ // вторник
+      {k:"bio",   s:"Биология",                    r:"15"},
+      {k:"him",   s:"Химия",                       r:"26"},
+      {k:"lit",   s:"Литература",                  r:"10"},
+      {k:"trud",  s:"Труд / информатика",          r:"5 / 32", note:"труд — каб. 5, информатика — каб. 32"},
+      {k:"elmat", s:"Элективный курс по математике", r:"29"},
+      {k:"ino",   s:"Иностранный язык",            r:"23", note:"языковой кабинет 14"},
+      {k:"geo",   s:"География",                   r:"25"}
+    ],
+    2: [ // среда
+      {k:"alg",   s:"Алгебра",     r:"29"},
+      {k:"fizra", s:"Физкультура", r:""},
+      {k:"geom",  s:"Геометрия",   r:"29"},
+      {k:"bio",   s:"Биология",    r:"15"},
+      {k:"fiz",   s:"Физика",      r:"31"},
+      {k:"rus",   s:"Русский язык", r:"10"},
+      {k:"ist",   s:"История",     r:"30"}
+    ],
+    3: [ // четверг
+      {k:"fizra", s:"Физкультура", r:""},
+      {k:"lit",   s:"Литература",  r:"10"},
+      {k:"him",   s:"Химия",       r:"26"},
+      {k:"geo",   s:"География",   r:"25"},
+      {k:"rus",   s:"Русский язык", r:"10"},
+      {k:"fiz",   s:"Физика",      r:"31"},
+      {k:"rmg",   s:"Россия — мои горизонты", r:"25"}
+    ],
+    4: [ // пятница
+      {k:"ino",   s:"Иностранный язык",   r:"23", note:"языковой кабинет 14"},
+      {k:"fiz",   s:"Физика",              r:"31"},
+      {k:"trud",  s:"Информатика / труд",  r:"32 / 5", note:"информатика — каб. 32, труд — каб. 5"},
+      {k:"alg",   s:"Алгебра",             r:"29"},
+      {k:"rus",   s:"Русский язык",        r:"10"},
+      {k:"tv",    s:"Теория вероятностей и статистика", r:"29"},
+      {k:"obs",   s:"Обществознание",      r:"30"}
+    ]
+  };
+
+  // ---------- Изменения к расписанию ----------
+  // Данные приходят из changes.js (его обновляет скрипт check-changes.ps1):
+  //   window.SCHEDULE_CHANGES = { "2026-12-23": { label, lessons: ["Алгебра", ...], source } }
+  // Пустая строка в lessons означает «урока нет»; кабинеты берутся из основной
+  // программы, если предмет в этот день остаётся тем же.
+  const CHANGES = {};
+  const CANON_TO_KEY = {
+    "Алгебра":"alg", "Геометрия":"geom", "Физика":"fiz", "Физкультура":"fizra",
+    "История":"ist", "Русский язык":"rus", "Литература":"lit", "География":"geo",
+    "Биология":"bio", "Химия":"him", "Обществознание":"obs", "Труд":"trud",
+    "Иностранный язык":"ino", "ОБЗР":"obzr", "Теория вероятностей и статистика":"tv",
+    "Элективный курс по математике":"elmat", "Разговоры о важном":"razg",
+    "Россия — мои горизонты":"rmg", "Вероятность и статистика":"tv"
+  };
+  let changesSnapshot = "";
+
+  function loadChanges(){
+    const raw = window.SCHEDULE_CHANGES || {};
+    changesSnapshot = JSON.stringify(raw);
+    Object.keys(CHANGES).forEach(k => delete CHANGES[k]);
+    Object.keys(raw).forEach(key => {
+      const e = raw[key] || {};
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+      if (!m) return;
+      const d = new Date(+m[1], +m[2] - 1, +m[3]);
+      CHANGES[key] = {
+        dow: (d.getDay() + 6) % 7,
+        label: String(e.label || formatDateLong(d)).replace(/\s+г\.$/, ""),
+        lessons: Array.isArray(e.lessons) ? e.lessons.map(x => String(x == null ? "" : x)) : [],
+        source: e.source || "",
+        updatedAt: e.updatedAt || ""
+      };
+    });
+  }
+
+  const DOW_SHORT = ["Пн","Вт","Ср","Чт","Пт"];
+  const DOW_FULL  = ["Понедельник","Вторник","Среда","Четверг","Пятница"];
+  const MONTHS_GEN = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+  const MONTHS_NOM = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+
+  function formatDateLong(d){
+    return d.getDate() + " " + MONTHS_GEN[d.getMonth()] + " " + d.getFullYear();
+  }
+
+  // ---------- Расчёт расписания на конкретную дату ----------
+  // Возвращает { lessons: [...], changed: bool, changeLabel }
+  function getSchedule(date){
+    const key = iso(date);
+    const dow = (date.getDay() + 6) % 7; // 0 = Пн ... 4 = Пт
+    if (dow > 4) return { lessons: [], changed: false, weekend: true };
+
+    const base = BASE[dow] || [];
+    const ch = CHANGES[key];
+    if (!ch || ch.dow !== dow) {
+      return { lessons: base.map(l => Object.assign({}, l)), changed: false };
+    }
+
+    // Применяем лист изменений: предметы — из листа, кабинеты — из основы
+    const list = ch.lessons || [];
+    const total = Math.max(base.length, list.length);
+    const lessons = [];
+    for (let i = 0; i < total; i++) {
+      const b = base[i] || null;
+      const name = (list[i] || "").trim();
+      if (!name) {
+        // урока нет: отменён (если в основе он был) или просто пустая клетка
+        lessons.push({
+          k: b ? b.k : null, s: b ? b.s : "", r: b ? b.r : "", note: b ? b.note : "",
+          cancelled: true, changed: true, was: null
+        });
+        continue;
+      }
+      const k = CANON_TO_KEY[name] || ("x:" + name.toLowerCase());
+      if (b && b.k === k) {
+        lessons.push(Object.assign({}, b, { changed: false }));
+        continue;
+      }
+      const same = base.find(x => x.k === k);
+      lessons.push({
+        k: k,
+        s: same ? same.s : name,
+        r: same ? same.r : "",
+        note: same ? same.note : "",
+        changed: true,
+        was: b ? b.s : null,
+        wasRoom: b ? b.r : ""
+      });
+    }
+    return { lessons: lessons, changed: true, changeLabel: ch.label };
+  }
+
+  // ---------- Состояние ----------
+  const today = new Date(); today.setHours(0,0,0,0);
+  function mondayOf(d){
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const wd = (x.getDay() + 6) % 7;
+    x.setDate(x.getDate() - wd);
+    return x;
+  }
+  function defaultDate(){
+    const wd = (today.getDay() + 6) % 7;
+    if (wd <= 4) return new Date(today);
+    const m = mondayOf(today); m.setDate(m.getDate() + 7); return m;
+  }
+
+  const state = { selected: defaultDate() };
+
+  const $ = id => document.getElementById(id);
+  const elDays = $("days"), elSchedule = $("schedule"), elBanner = $("banner");
+  const elWeekTitle = $("weekTitle"), elWeekSub = $("weekSub");
+
+  function sameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+
+  // ---------- Отрисовка ----------
+  function renderDays(){
+    const mon = mondayOf(state.selected);
+    let html = "";
+    for (let i = 0; i < 5; i++){
+      const d = new Date(mon); d.setDate(mon.getDate() + i);
+      const key = iso(d);
+      const hasChange = !!CHANGES[key];
+      const cls = ["day-tab"];
+      if (sameDay(d, state.selected)) cls.push("active");
+      if (sameDay(d, today)) cls.push("today");
+      if (hasChange) cls.push("changed");
+      html += '<button class="' + cls.join(" ") + '" data-i="' + i + '" title="' +
+              (hasChange ? "Есть изменения на " + formatDateLong(d) : formatDateLong(d)) + '">' +
+              '<span class="dow">' + DOW_SHORT[i] + '</span>' +
+              '<span class="num">' + d.getDate() + '</span>' +
+              '<span class="dot"></span></button>';
+    }
+    elDays.innerHTML = html;
+  }
+
+  function renderHeader(){
+    const mon = mondayOf(state.selected);
+    const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    if (mon.getMonth() === sun.getMonth()){
+      elWeekTitle.textContent = mon.getDate() + "–" + sun.getDate() + " " + MONTHS_GEN[sun.getMonth()];
+    } else {
+      elWeekTitle.textContent = mon.getDate() + " " + MONTHS_GEN[mon.getMonth()].slice(0,3) + " – " + sun.getDate() + " " + MONTHS_GEN[sun.getMonth()].slice(0,3);
+    }
+    const wd = (state.selected.getDay() + 6) % 7;
+    elWeekSub.textContent = wd <= 4
+      ? DOW_FULL[wd] + ", " + formatDateLong(state.selected)
+      : "Выходные";
+  }
+
+  function nowMin(){ const n = new Date(); return n.getHours()*60 + n.getMinutes(); }
+
+  function renderSchedule(){
+    const date = state.selected;
+    const isToday = sameDay(date, today);
+    const res = getSchedule(date);
+    let banner = "";
+
+    if (res.weekend){
+      banner = '<div class="banner info"><span class="ic">🗓️</span><span><b>Выходной день.</b> Уроков нет — впереди новая учебная неделя.</span></div>';
+      elBanner.innerHTML = banner;
+      elSchedule.innerHTML = '<div class="empty"><div class="big">🎈</div>Сегодня уроков нет.<br>Хороших выходных!</div>';
+      return;
+    }
+
+    if (res.changed){
+      banner = '<div class="banner"><span class="ic">⚠️</span><span><b>Изменения к расписанию: ' + res.changeLabel + '.</b> Расписание ниже показано уже с учётом изменений из листа «Изменения к расписанию».</span></div>';
+    }
+
+    const nm = nowMin();
+    let liveHtml = "";
+
+    if (isToday){
+      const lessons = res.lessons;
+      const first = lessons.findIndex(l => !l.cancelled);
+      const last = lessons.length - 1 - [...lessons].reverse().findIndex(l => !l.cancelled);
+      let activeIdx = -1;
+      lessons.forEach((l, idx) => {
+        if (l.cancelled) return;
+        if (nm >= toMin(BELLS[idx][0]) && nm < toMin(BELLS[idx][1])) activeIdx = idx;
+      });
+      if (activeIdx >= 0){
+        const bell = BELLS[activeIdx];
+        liveHtml = '<div class="banner live"><span class="ic">🔔</span><span><b>Сейчас идёт ' + (activeIdx+1) + '-й урок:</b> ' + lessons[activeIdx].s + ' · до ' + bell[1] + '</span></div>';
+      } else if (first < 0){
+        liveHtml = '<div class="banner live"><span class="ic">✅</span><span><b>На сегодня уроков нет.</b> Хорошего дня!</span></div>';
+      } else if (nm < toMin(BELLS[first][0])){
+        liveHtml = '<div class="banner live"><span class="ic">⏰</span><span>Уроки начнутся в <b>' + BELLS[first][0] + '</b>. Осталось ' + fmtLeft(toMin(BELLS[first][0]) - nm) + '.</span></div>';
+      } else if (last >= 0 && nm < toMin(BELLS[last][1])){
+        // перемена между уроками
+        let nextIdx = -1;
+        for (let i = 0; i < lessons.length; i++){
+          if (!lessons[i].cancelled && nm < toMin(BELLS[i][0])){ nextIdx = i; break; }
+        }
+        const nb = BELLS[nextIdx];
+        liveHtml = '<div class="banner live"><span class="ic">⏳</span><span><b>Перемена.</b> ' + (nextIdx+1) + '-й урок начнётся в ' + nb[0] + ' (через ' + fmtLeft(toMin(nb[0]) - nm) + ').</span></div>';
+      } else {
+        liveHtml = '<div class="banner live"><span class="ic">✅</span><span><b>Уроки закончились.</b> Хорошего дня!</span></div>';
+      }
+    }
+    elBanner.innerHTML = banner + liveHtml;
+
+    let html = "";
+    res.lessons.forEach((l, i) => {
+      const bell = BELLS[i];
+      const startM = toMin(bell[0]), endM = toMin(bell[1]);
+      const cls = ["lesson"];
+      let progress = "", tag = "", was = "";
+
+      if (l.cancelled){
+        cls.push("cancelled");
+        const cancelledNote = l.s
+          ? '<span class="was">отменён: <s>' + l.s + (l.r ? ", каб. " + l.r : "") + '</s></span>'
+          : '';
+        html += '<div class="' + cls.join(" ") + '">' +
+          '<div class="n">' + (i+1) + '</div>' +
+          '<div class="time">' + bell[0] + '–' + bell[1] + '</div>' +
+          '<div class="subj">Урока нет' + cancelledNote + '</div>' +
+          '<div class="room none">—</div>' +
+        '</div>';
+        return;
+      }
+
+      if (isToday){
+        if (nm >= endM) cls.push("done");
+        if (nm >= startM && nm < endM){
+          cls.push("now");
+          const p = Math.max(0, Math.min(100, ((nm - startM) / (endM - startM)) * 100));
+          progress = '<div class="progress"><i style="width:' + p.toFixed(1) + '%"></i></div>';
+        }
+      }
+      if (l.changed){
+        cls.push("changed");
+        tag = '<span class="tag">замена</span>';
+      }
+      if (l.changed && l.was){
+        was = '<span class="was">вместо: <s>' + l.was + (l.wasRoom ? ", каб. " + l.wasRoom : "") + '</s></span>';
+      }
+
+      html += '<div class="' + cls.join(" ") + '">' +
+        '<div class="n">' + (i+1) + '</div>' +
+        '<div class="time">' + bell[0] + '–' + bell[1] + '</div>' +
+        '<div class="subj">' + l.s + tag + was +
+          (l.note ? '<span class="note">' + l.note + '</span>' : '') +
+        '</div>' +
+        (l.r ? '<div class="room">каб. ' + l.r + '</div>' : '<div class="room none">—</div>') +
+        progress +
+      '</div>';
+    });
+
+    elSchedule.innerHTML = html || '<div class="empty"><div class="big">🎈</div>На этот день уроков нет.</div>';
+  }
+
+  function fmtLeft(min){
+    if (min <= 0) return "0 мин";
+    const h = Math.floor(min/60), m = min % 60;
+    if (h && m) return h + " ч " + m + " мин";
+    if (h) return h + " ч";
+    return m + " мин";
+  }
+
+  function renderFooter(){
+    const elUpd = $("updatedAt");
+    if (elUpd){
+      const stamp = formatStamp(window.SCHEDULE_CHANGES_UPDATED);
+      elUpd.textContent = stamp ? "Данные обновлены: " + stamp : "Обновлено: —";
+    }
+    const elNote = $("footerNote");
+    if (elNote){
+      const dates = Object.keys(CHANGES).sort().map(k => CHANGES[k].label || k);
+      elNote.textContent = "Основное расписание — с 07.12.2026." +
+        (dates.length ? " Изменения: " + dates.join("; ") + "." : " Изменений пока нет.");
+    }
+  }
+
+  function formatStamp(s){
+    if (!s) return "";
+    const d = new Date(s);
+    if (isNaN(d.getTime())) return "";
+    const t = d.getHours() || d.getMinutes()
+      ? " в " + pad(d.getHours()) + ":" + pad(d.getMinutes())
+      : "";
+    return d.getDate() + " " + MONTHS_GEN[d.getMonth()] + " " + d.getFullYear() + t;
+  }
+
+  let toastTimer = null;
+  function showToast(text){
+    const el = $("toast");
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
+  }
+
+  function render(){
+    renderHeader();
+    renderDays();
+    renderSchedule();
+    renderFooter();
+  }
+
+  // ---------- Автообновление данных ----------
+  // check-changes.ps1 перезаписывает changes.js; страница раз в минуту
+  // перечитывает его и, если данные изменились, перерисовывается без F5.
+  let refreshing = false;
+  function refreshChanges(){
+    if (refreshing) return;
+    refreshing = true;
+    const s = document.createElement("script");
+    s.src = "changes.js?t=" + Date.now();
+    const done = function(){
+      s.onload = s.onerror = null;
+      if (s.parentNode) s.parentNode.removeChild(s);
+      refreshing = false;
+      const fresh = JSON.stringify(window.SCHEDULE_CHANGES || {});
+      if (fresh !== changesSnapshot){
+        loadChanges();
+        render();
+        showToast("Данные расписания обновлены");
+      }
+    };
+    s.onload = done;
+    s.onerror = done;
+    document.head.appendChild(s);
+  }
+  window.__scheduleRefresh = refreshChanges;
+
+  // ---------- События ----------
+  elDays.addEventListener("click", e => {
+    const btn = e.target.closest(".day-tab");
+    if (!btn) return;
+    const mon = mondayOf(state.selected);
+    const d = new Date(mon); d.setDate(mon.getDate() + (+btn.dataset.i));
+    state.selected = d;
+    render();
+  });
+
+  $("prevWeek").addEventListener("click", () => {
+    state.selected = new Date(state.selected.getFullYear(), state.selected.getMonth(), state.selected.getDate() - 7);
+    render();
+  });
+  $("nextWeek").addEventListener("click", () => {
+    state.selected = new Date(state.selected.getFullYear(), state.selected.getMonth(), state.selected.getDate() + 7);
+    render();
+  });
+  $("todayBtn").addEventListener("click", () => {
+    state.selected = defaultDate();
+    render();
+  });
+
+  loadChanges();
+  render();
+  // Обновляем подсветку текущего урока раз в минуту
+  setInterval(() => { if (sameDay(state.selected, today)) renderSchedule(); }, 30000);
+  // И раз в минуту проверяем, не обновил ли скрипт файл changes.js
+  setInterval(refreshChanges, 60000);
+
+  // ---------- Установка на телефон (PWA) ----------
+  // На Android/Chrome при открытии по https появляется кнопка установки;
+  // на iPhone показываем подсказку «Поделиться → На экран „Домой“».
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  let installEvent = null;
+  const installBtn = $("installBtn");
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installEvent = e;
+    if (installBtn) installBtn.classList.add("show");
+  });
+
+  if (installBtn){
+    installBtn.addEventListener("click", () => {
+      if (!installEvent) return;
+      installEvent.prompt();
+      installEvent.userChoice.then(() => {
+        installEvent = null;
+        installBtn.classList.remove("show");
+      }).catch(() => {});
+    });
+  }
+
+  window.addEventListener("appinstalled", () => {
+    if (installBtn) installBtn.classList.remove("show");
+    showToast("Виджет установлен на телефон");
+  });
+
+  if (!standalone){
+    const ua = navigator.userAgent || "";
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (ua.includes("Macintosh") && "ontouchend" in document);
+    const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+    if (isIOS && isSafari){
+      const hint = $("iosHint");
+      if (hint) hint.classList.add("show");
+    }
+  }
+
+  if ("serviceWorker" in navigator &&
+      (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")){
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
